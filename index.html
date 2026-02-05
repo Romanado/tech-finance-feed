@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>US TECH TERMINAL PRO</title>
+    <style>
+        :root { --bg: #020617; --card: #0f172a; --accent: #10b981; --text: #f1f5f9; --border: #1e293b; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; }
+        .terminal { max-width: 900px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; font-weight: bold; color: var(--accent); }
+        input { width: 100%; background: var(--card); border: 1px solid var(--border); color: #fff; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-sizing: border-box; outline: none; }
+        input:focus { border-color: var(--accent); }
+        .news-card { background: var(--card); padding: 20px; margin-bottom: 12px; border-radius: 12px; border: 1px solid var(--border); transition: 0.2s; }
+        .news-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .news-title { color: #fff; text-decoration: none; font-size: 1.1em; font-weight: 600; display: block; margin-bottom: 8px; }
+        .meta { font-size: 0.8em; color: #64748b; margin-bottom: 10px; display: flex; gap: 10px; }
+        .badge { background: #064e3b; color: #34d399; padding: 2px 8px; border-radius: 4px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="terminal">
+    <div class="header">
+        <span>LIVE_MARKET_DATA // V1.0</span>
+        <span id="clock">00:00:00</span>
+    </div>
+
+    <input type="text" id="search" placeholder="Suche in Echtzeit (z.B. Tesla, AI, Earnings)...">
+    <div id="feed">Verbinde mit US-Tech-Servern...</div>
+</div>
+
+<script>
+    const API_KEY = '78067513b32f4779b2e23a85089577cc';
+    let allNews = [];
+
+    async function loadNews() {
+        // Fokus auf US Tech & Finance
+        const url = `https://newsapi.org{API_KEY}`;
+        
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            if(data.status === "ok") {
+                allNews = data.articles;
+                displayNews(allNews);
+            }
+        } catch (e) {
+            document.getElementById('feed').innerHTML = "Fehler beim Laden der Daten.";
+        }
+    }
+
+    function displayNews(articles) {
+        document.getElementById('feed').innerHTML = articles.map(a => `
+            <div class="news-card">
+                <div class="meta">
+                    <span class="badge">${a.source.name}</span>
+                    <span>${new Date(a.publishedAt).toLocaleTimeString()}</span>
+                </div>
+                <a href="${a.url}" target="_blank" class="news-title">${a.title}</a>
+                <div style="color: #94a3b8; font-size: 0.95em;">${a.description || ''}</div>
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        displayNews(allNews.filter(n => n.title.toLowerCase().includes(val) || (n.description && n.description.toLowerCase().includes(val))));
+    });
+
+    setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString(); }, 1000);
+    loadNews();
+    setInterval(loadNews, 300000); // 5 Min Refresh
+</script>
+</body>
+</html>
